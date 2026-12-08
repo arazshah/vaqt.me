@@ -26,15 +26,3 @@ export const DEMO_LINKS: BusinessCardLink[] = [
 ];
 
 export const QR_DEMO_URL = 'https://vaqt.me';
-
-/** Brand colours/marks of the messengers in the marquee (same order as fa). */
-export const MESSENGER_STYLE: readonly { bg: string; mark: string }[] = [
-  { bg: '#2f8f6b', mark: 'ب' },
-  { bg: '#e07b22', mark: 'ا' },
-  { bg: '#7b3fe4', mark: 'ر' },
-  { bg: '#1f9d55', mark: 'W' },
-  { bg: '#2a8bd6', mark: 'T' },
-  { bg: '#d6336c', mark: 'I' },
-  { bg: '#0a66c2', mark: 'in' },
-  { bg: '#e23a54', mark: 'آ' },
-];

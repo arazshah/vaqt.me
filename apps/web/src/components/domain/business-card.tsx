@@ -5,6 +5,7 @@ import { Globe, MapPin, Phone } from 'lucide-react';
 import type { CardField, CardTemplate, LinkKind } from '@vaqt/shared';
 
 import { LINK_META, linkText } from '@/lib/link-meta';
+import { ContactIcon } from './contact-icon';
 import { fa } from '@/messages/fa';
 import { QrCode } from './qr-code';
 import './business-card.css';
@@ -120,7 +121,7 @@ export function BusinessCard({
             className="bc-glyph"
             style={{ backgroundColor: LINK_META[l.kind].bg }}
           >
-            {LINK_META[l.kind].mark}
+            <ContactIcon kind={l.kind} />
           </span>
         ),
         text: linkText(l.kind, l.value),

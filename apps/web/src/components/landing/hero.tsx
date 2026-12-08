@@ -19,17 +19,14 @@ export function Hero() {
     <section className="lp-hero">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:px-8">
         <div className="flex flex-col items-start gap-7">
-          <span className="lp-eyebrow">
-            <i aria-hidden="true" />
-            {t.eyebrow}
-          </span>
           <h1 className="lp-h1">
-            {t.titleBefore}
+            کارت ویزیت دیجیتال
             <br />
-            <span className="lp-mark">{t.titleEm}</span> {t.titleAfter}
+            <span className="lp-mark">وقت من</span>
           </h1>
           <p className="m-0 max-w-xl text-lg leading-9 text-muted-foreground">
-            {t.subtitle}
+            با یک لینک یا QR خودتان را معرفی کنید. مخاطب می‌تواند شماره‌تان را
+            ذخیره کند، از پیام‌رسان دلخواهش به شما پیام بدهد یا وقت رزرو کند.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <CtaLink label={t.ctaStart} mineLabel={t.ctaMyCard} />
