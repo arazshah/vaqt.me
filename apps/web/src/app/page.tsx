@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { Features } from '@/components/landing/features';
 import { Hero } from '@/components/landing/hero';
-import { Marquee } from '@/components/landing/marquee';
+import { ContactChannels } from '@/components/landing/contact-channels';
 import { Faq, FinalCta, Steps, Visitors } from '@/components/landing/rest';
 import { Showcase } from '@/components/landing/showcase';
 import { SiteShell } from '@/components/site/site-shell';
@@ -42,7 +42,7 @@ export default function HomePage() {
   return (
     <SiteShell>
       <Hero />
-      <Marquee />
+      <ContactChannels />
 
       <section id="professions" className="lp-section scroll-mt-16">
         <div className={WRAP}>
