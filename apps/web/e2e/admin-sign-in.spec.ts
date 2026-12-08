@@ -42,4 +42,11 @@ test('admin signs in with the temporary password and must replace it', async ({
   await expect(
     page.getByRole('heading', { name: 'تنظیمات سامانه' }),
   ).toBeVisible();
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'کاربران ثبت‌شده' })
+    .click();
+  await expect(page).toHaveURL(/\/admin\/users$/);
+  await expect(page.getByRole('button', { name: 'صفحه قبل' })).toBeDisabled();
 });

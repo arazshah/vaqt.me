@@ -1,5 +1,9 @@
 import type { User } from '@vaqt/db';
-import { toPrivateUser, toPublicUser } from './user-view';
+import {
+  toAdminDirectoryEntry,
+  toPrivateUser,
+  toPublicUser,
+} from './user-view';
 
 function makeUser(overrides: Partial<User> = {}): User {
   return {
@@ -76,5 +80,26 @@ describe('toPrivateUser', () => {
     expect(result.systemRole).toBe('ADMIN');
     expect(JSON.stringify(result)).not.toContain('+989121234567');
     expect(result).not.toHaveProperty('phone');
+  });
+});
+
+describe('toAdminDirectoryEntry', () => {
+  it('only exposes directory fields and masks the phone', () => {
+    const user = makeUser({ passwordHash: 'secret' });
+    expect(toAdminDirectoryEntry(user)).toEqual({
+      id: user.id,
+      username: null,
+      displayName: user.displayName,
+      email: null,
+      maskedPhone: '+98912***4567',
+      createdAt: user.createdAt,
+    });
+  });
+  it('includes older accounts with no phone', () => {
+    const user = makeUser({ phone: null, email: 'legacy@example.test' });
+    expect(toAdminDirectoryEntry(user)).toMatchObject({
+      maskedPhone: null,
+      email: user.email,
+    });
   });
 });

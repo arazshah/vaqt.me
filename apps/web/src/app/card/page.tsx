@@ -139,6 +139,11 @@ export default function DashboardPage() {
             {t.greeting(card.displayName || user.displayName)}
           </h1>
           <p className="text-sm text-muted-foreground">{t.subtitle}</p>
+          {user.systemRole === 'ADMIN' && (
+            <Link className="text-primary underline" href="/admin/users">
+              {fa.adminUsers.title}
+            </Link>
+          )}
         </div>
 
         {pending ? (
