@@ -32,7 +32,7 @@ export function CardWizard({
   async function publish() {
     setError('');
     const username = usernameSchema.safeParse(address);
-    if (!username.success) return setError(fa.cardEditPage.addressHelp);
+    if (!username.success) return setError(fa.editor.addressHelp);
     if (draft.displayName.trim().length < 2) return setError(fa.editor.invalid);
     if (!draft.headline.trim())
       return setError('تخصص یا عنوان حرفه‌ای خود را وارد کنید.');
