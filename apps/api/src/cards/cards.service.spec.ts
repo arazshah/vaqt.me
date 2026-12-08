@@ -227,6 +227,33 @@ describe('CardsService (real Postgres)', () => {
   });
 
   describe('setUsername', () => {
+    it('keeps printed addresses attached to their original owner', async () => {
+      const first = newUsername();
+      const second = newUsername();
+      const current = newUsername();
+      const owner = await makeUser({ username: first });
+      const other = await makeUser();
+      await service.setUsername(owner.id, second);
+      await service.setUsername(owner.id, current);
+      for (const address of [first, second]) {
+        await expect(service.getPublic(address)).resolves.toMatchObject({
+          username: current,
+        });
+        await expect(
+          service.setUsername(other.id, address),
+        ).rejects.toMatchObject({
+          response: { code: ErrorCode.USERNAME_TAKEN },
+        });
+      }
+      await prisma.user.update({
+        where: { id: owner.id },
+        data: { status: 'SUSPENDED' },
+      });
+      await expect(service.getPublic(first)).rejects.toMatchObject({
+        status: 404,
+      });
+    });
+
     it('claims a username and rejects one that is taken', async () => {
       const taken = newUsername();
       await makeUser({ username: taken });

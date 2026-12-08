@@ -14,8 +14,8 @@ export class WalletService {
   constructor(private readonly kv: KvService) {}
 
   private async findCardOwner(username: string) {
-    const user = await prisma.user.findUnique({
-      where: { username: username.toLowerCase() },
+    const user = await prisma.user.findFirst({
+      where: { cardAddresses: { some: { username: username.toLowerCase() } } },
       select: { id: true, status: true },
     });
     if (!user || user.status !== 'ACTIVE') throw notFound();

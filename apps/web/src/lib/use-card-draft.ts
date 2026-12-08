@@ -204,7 +204,21 @@ export function useCardDraft(enabled: boolean, autosave: boolean) {
 
   async function saveUsername(username: string): Promise<string | null> {
     try {
-      const card = await post<MyCard>('/cards/me/username', { username });
+      let referral: string | undefined;
+      try {
+        referral = sessionStorage.getItem('vaqt-card-referral') ?? undefined;
+      } catch {
+        // Browser storage is optional.
+      }
+      const card = await post<MyCard>('/cards/me/username', {
+        username,
+        referral,
+      });
+      try {
+        sessionStorage.removeItem('vaqt-card-referral');
+      } catch {
+        // The server only credits the first publication.
+      }
       patch({ username: card.username });
       return null;
     } catch (err) {

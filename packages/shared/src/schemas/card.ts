@@ -71,7 +71,10 @@ export const usernameSchema = z
     'این نام کاربری قابل استفاده نیست',
   );
 
-export const setUsernameSchema = z.object({ username: usernameSchema });
+export const setUsernameSchema = z.object({
+  username: usernameSchema,
+  referral: usernameSchema.optional(),
+});
 export type SetUsernameInput = z.infer<typeof setUsernameSchema>;
 
 // ---------------------------------------------------------------------------

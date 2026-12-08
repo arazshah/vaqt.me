@@ -33,8 +33,8 @@ export class CardAnalyticsService {
     input: RecordCardEventInput,
     ip: string,
   ): Promise<void> {
-    const user = await prisma.user.findUnique({
-      where: { username: username.toLowerCase() },
+    const user = await prisma.user.findFirst({
+      where: { cardAddresses: { some: { username: username.toLowerCase() } } },
       select: { id: true, status: true },
     });
     if (!user || user.status !== 'ACTIVE') return;

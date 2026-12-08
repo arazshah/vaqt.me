@@ -26,9 +26,38 @@ interface Result {
   hasMore: boolean;
 }
 
+type Growth = {
+  publishedTotal: number;
+  periods: {
+    days: number;
+    newCards: number;
+    referredCards: number;
+    engagedCards: number;
+    referralClicks: number;
+  }[];
+};
+
 export default function AdminUsersPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [growth, setGrowth] = useState<Growth | null>(null);
+  const [growthFailed, setGrowthFailed] = useState(false);
+
+  useEffect(() => {
+    if (user?.systemRole !== 'ADMIN' || user.mustChangePassword) return;
+    let active = true;
+    apiFetch<Growth>('/admin/users/growth', { method: 'POST' })
+      .then((data) => {
+        if (active) setGrowth(data);
+      })
+      .catch(() => {
+        if (active) setGrowthFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -64,6 +93,40 @@ export default function AdminUsersPage() {
       ) : (
         <section className="space-y-4">
           <h1 className="text-2xl font-semibold">{t.title}</h1>
+          {growthFailed && <p role="status">دریافت گزارش رشد ممکن نشد.</p>}
+          {growth && (
+            <section className="space-y-3 rounded-xl border bg-card p-4">
+              <h2 className="font-semibold">رشد انتشار کارت</h2>
+              <p>
+                کارت عمومی فعال در حال حاضر:{' '}
+                {growth.publishedTotal.toLocaleString('fa-IR')}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {growth.periods.map((period) => (
+                  <div key={period.days} className="rounded-lg bg-muted p-3">
+                    <h3 className="font-medium">
+                      {period.days.toLocaleString('fa-IR')} روز گذشته
+                    </h3>
+                    <p>
+                      انتشار جدید: {period.newCards.toLocaleString('fa-IR')}
+                    </p>
+                    <p>
+                      دارای تعامل: {period.engagedCards.toLocaleString('fa-IR')}
+                    </p>
+                    <p>
+                      کلیک روی دعوت ساخت کارت:{' '}
+                      {period.referralClicks.toLocaleString('fa-IR')}
+                    </p>
+                    <p>
+                      منتشرشده پس از معرفی از کارت دیگر:{' '}
+                      {period.referredCards.toLocaleString('fa-IR')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <p className="text-muted-foreground">{t.description}</p>
           {failed ? (
             <p role="alert">
