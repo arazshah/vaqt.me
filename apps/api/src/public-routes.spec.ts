@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { RequestMethod } from '@nestjs/common';
 import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
 import { IS_PUBLIC_KEY } from './common/decorators/public.decorator';
+import { AdminUsersController } from './admin/admin-users.controller';
 import { AdminSettingsController } from './admin/admin-settings.controller';
 import { AppController } from './app.controller';
 import { AuthController } from './auth/auth.controller';
@@ -22,6 +23,7 @@ const CONTROLLERS: (new (...args: never[]) => unknown)[] = [
   PasswordAuthController,
   UsersController,
   AdminSettingsController,
+  AdminUsersController,
   CardsController,
   BookingController,
   MessengerController,

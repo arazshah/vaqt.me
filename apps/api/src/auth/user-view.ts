@@ -54,3 +54,20 @@ export function toPrivateUser(user: User): PrivateUser {
     mustChangePassword: user.mustChangePassword,
   };
 }
+
+/** Contact and registration details for the role-gated account directory. */
+export function toAdminDirectoryEntry(
+  user: Pick<
+    User,
+    'id' | 'displayName' | 'username' | 'email' | 'phone' | 'createdAt'
+  >,
+) {
+  return {
+    id: user.id,
+    displayName: user.displayName,
+    username: user.username,
+    email: user.email,
+    maskedPhone: user.phone ? maskPhone(user.phone) : null,
+    createdAt: user.createdAt,
+  };
+}

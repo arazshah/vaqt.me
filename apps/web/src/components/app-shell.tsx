@@ -11,6 +11,7 @@ import {
   Settings,
   Share2,
   Wallet,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -48,6 +49,12 @@ const PANEL_NAV: NavItem[] = [
   { href: '/card/print', label: t.share, icon: Share2, primary: true },
   { href: '/card/stats', label: t.stats, icon: BarChart3, primary: true },
   { href: '/wallet', label: t.wallet, icon: Wallet },
+  {
+    href: '/admin/users',
+    label: fa.adminUsers.title,
+    icon: Users,
+    admin: true,
+  },
   { href: '/admin/settings', label: t.admin, icon: Settings, admin: true },
 ];
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SettingGroup, SettingView } from '@vaqt/shared';
@@ -179,6 +180,11 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className="text-2xl font-semibold">{t.title}</h1>
           <p className="text-sm text-muted-foreground">{t.subtitle}</p>
+          {user.systemRole === 'ADMIN' && (
+            <Link className="text-primary underline" href="/admin/users">
+              {fa.adminUsers.title}
+            </Link>
+          )}
         </div>
 
         {failed ? (
