@@ -34,7 +34,10 @@ export class CardAnalyticsService {
     ip: string,
   ): Promise<void> {
     const user = await prisma.user.findFirst({
-      where: { cardAddresses: { some: { username: username.toLowerCase() } } },
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: username.toLowerCase() } },
+      },
       select: { id: true, status: true },
     });
     if (!user || user.status !== 'ACTIVE') return;

@@ -44,6 +44,7 @@ export class BaleBookingFlow {
     }
     const provider = await prisma.user.findFirst({
       where: {
+        username: { not: null },
         cardAddresses: { some: { username: draft.username.toLowerCase() } },
       },
       select: { displayName: true },

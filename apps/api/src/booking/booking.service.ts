@@ -180,7 +180,10 @@ export class BookingService {
     serviceId: string,
   ): Promise<{ days: AvailabilityDay[] }> {
     const provider = await prisma.user.findFirst({
-      where: { cardAddresses: { some: { username: username.toLowerCase() } } },
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: username.toLowerCase() } },
+      },
       select: { id: true, status: true },
     });
     if (!provider || provider.status !== 'ACTIVE') throw notFound();
@@ -239,6 +242,7 @@ export class BookingService {
   async assertSlotFree(input: CreateBookingInput): Promise<void> {
     const provider = await prisma.user.findFirst({
       where: {
+        username: { not: null },
         cardAddresses: { some: { username: input.username.toLowerCase() } },
       },
       select: { id: true, status: true },
@@ -262,6 +266,7 @@ export class BookingService {
   ): Promise<MyBookingView> {
     const provider = await prisma.user.findFirst({
       where: {
+        username: { not: null },
         cardAddresses: { some: { username: input.username.toLowerCase() } },
       },
       select: { id: true, status: true, username: true, displayName: true },

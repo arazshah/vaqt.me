@@ -78,7 +78,10 @@ export class CardsService {
    */
   async getPublic(username: string): Promise<PublicCard> {
     const user = await prisma.user.findFirst({
-      where: { cardAddresses: { some: { username: username.toLowerCase() } } },
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: username.toLowerCase() } },
+      },
       include: {
         card: true,
         contactLinks: true,

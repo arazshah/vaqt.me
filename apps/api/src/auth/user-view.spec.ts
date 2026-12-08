@@ -13,6 +13,8 @@ function makeUser(overrides: Partial<User> = {}): User {
     passwordHash: null,
     mustChangePassword: false,
     username: null,
+    cardPublishedAt: null,
+    cardReferral: null,
     phoneVerifiedAt: new Date('2026-01-01T00:00:00Z'),
     displayName: 'کاربر تست',
     avatarUrl: null,
