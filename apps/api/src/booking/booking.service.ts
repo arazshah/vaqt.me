@@ -179,8 +179,11 @@ export class BookingService {
     username: string,
     serviceId: string,
   ): Promise<{ days: AvailabilityDay[] }> {
-    const provider = await prisma.user.findUnique({
-      where: { username: username.toLowerCase() },
+    const provider = await prisma.user.findFirst({
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: username.toLowerCase() } },
+      },
       select: { id: true, status: true },
     });
     if (!provider || provider.status !== 'ACTIVE') throw notFound();
@@ -237,8 +240,11 @@ export class BookingService {
 
   /** Lock-free early check (used for drafts); create() re-checks under lock. */
   async assertSlotFree(input: CreateBookingInput): Promise<void> {
-    const provider = await prisma.user.findUnique({
-      where: { username: input.username.toLowerCase() },
+    const provider = await prisma.user.findFirst({
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: input.username.toLowerCase() } },
+      },
       select: { id: true, status: true },
     });
     if (!provider || provider.status !== 'ACTIVE') throw notFound();
@@ -258,8 +264,11 @@ export class BookingService {
     bookerId: string,
     input: CreateBookingInput,
   ): Promise<MyBookingView> {
-    const provider = await prisma.user.findUnique({
-      where: { username: input.username.toLowerCase() },
+    const provider = await prisma.user.findFirst({
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: input.username.toLowerCase() } },
+      },
       select: { id: true, status: true, username: true, displayName: true },
     });
     if (!provider || provider.status !== 'ACTIVE') throw notFound();

@@ -77,8 +77,11 @@ export class CardsService {
    * can't leak by accident; the phone appears only with the owner's consent.
    */
   async getPublic(username: string): Promise<PublicCard> {
-    const user = await prisma.user.findUnique({
-      where: { username: username.toLowerCase() },
+    const user = await prisma.user.findFirst({
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: username.toLowerCase() } },
+      },
       include: {
         card: true,
         contactLinks: true,
@@ -201,9 +204,33 @@ export class CardsService {
     return this.getMine(userId);
   }
 
-  async setUsername(userId: string, username: string): Promise<MyCard> {
+  async setUsername(
+    userId: string,
+    username: string,
+    referral?: string,
+  ): Promise<MyCard> {
     try {
-      await prisma.user.update({ where: { id: userId }, data: { username } });
+      await prisma.$transaction(async (tx) => {
+        const source =
+          referral &&
+          (await tx.cardAddress.findUnique({
+            where: { username: referral },
+            select: { user: { select: { id: true, status: true } } },
+          }));
+        await tx.user.updateMany({
+          where: { id: userId, username: null, cardPublishedAt: null },
+          data: {
+            cardPublishedAt: new Date(),
+            cardReferral:
+              source &&
+              source.user?.status === 'ACTIVE' &&
+              source.user.id !== userId
+                ? source.user.id
+                : null,
+          },
+        });
+        await tx.user.update({ where: { id: userId }, data: { username } });
+      });
     } catch (err) {
       if (
         err instanceof Prisma.PrismaClientKnownRequestError &&

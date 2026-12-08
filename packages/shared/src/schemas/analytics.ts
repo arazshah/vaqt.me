@@ -6,6 +6,7 @@ export const CARD_EVENT_TYPES = [
   'save_contact',
   'link_click',
   'book_click',
+  'referral_click',
 ] as const;
 export const CardEventTypeSchema = z.enum(CARD_EVENT_TYPES);
 export type CardEventType = z.infer<typeof CardEventTypeSchema>;

@@ -15,6 +15,42 @@ class ListUsersDto extends createZodDto(
 @Controller('admin/users')
 @Roles(SystemRole.ADMIN)
 export class AdminUsersController {
+  @Post('growth')
+  @HttpCode(200)
+  async growth() {
+    const active = { status: 'ACTIVE', username: { not: null } } as const;
+    const publishedTotal = await prisma.user.count({ where: active });
+    const periods = await Promise.all(
+      [7, 30].map(async (days) => {
+        const since = new Date(Date.now() - days * 86_400_000);
+        const published = { ...active, cardPublishedAt: { gte: since } };
+        const [newCards, referredCards, engagedCards, referralClicks] =
+          await Promise.all([
+            prisma.user.count({ where: published }),
+            prisma.user.count({
+              where: { ...published, cardReferral: { not: null } },
+            }),
+            prisma.user.count({
+              where: {
+                ...active,
+                cardEvents: {
+                  some: {
+                    createdAt: { gte: since },
+                    type: { in: ['link_click', 'save_contact', 'book_click'] },
+                  },
+                },
+              },
+            }),
+            prisma.cardEvent.count({
+              where: { type: 'referral_click', createdAt: { gte: since } },
+            }),
+          ]);
+        return { days, newCards, referredCards, engagedCards, referralClicks };
+      }),
+    );
+    return { publishedTotal, periods };
+  }
+
   @Post('list')
   @HttpCode(200)
   async list(@Body(new ZodValidationPipe(ListUsersDto)) body: ListUsersDto) {

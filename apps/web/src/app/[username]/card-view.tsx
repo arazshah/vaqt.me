@@ -852,6 +852,14 @@ export function CardView({
       <footer className="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-3 px-4 text-center">
         <Link
           href="/card/edit"
+          onClick={() => {
+            trackCardEvent(card.username, { type: 'referral_click', source });
+            try {
+              sessionStorage.setItem('vaqt-card-referral', card.username);
+            } catch {
+              // Sharing still works if browser storage is disabled.
+            }
+          }}
           className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-3xl border bg-card px-5 py-2.5 text-xs font-medium text-muted-foreground no-underline shadow-sm transition-colors hover:text-foreground"
         >
           <span className="flex items-center gap-1.5 whitespace-nowrap">

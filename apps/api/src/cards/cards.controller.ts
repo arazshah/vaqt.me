@@ -53,7 +53,7 @@ export class CardsController {
     @CurrentUser() user: AccessTokenPayload,
     @Body(new ZodValidationPipe(SetUsernameDto)) body: SetUsernameInput,
   ) {
-    return this.cards.setUsername(user.sub, body.username);
+    return this.cards.setUsername(user.sub, body.username, body.referral);
   }
 
   @Post('me/stats')

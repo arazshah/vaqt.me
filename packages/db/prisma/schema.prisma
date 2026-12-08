@@ -68,6 +68,9 @@ model User {
   mustChangePassword Boolean    @default(false)
   // Public card address vaqt.me/<username>; lowercase, null until claimed.
   username           String?    @unique
+  cardAddresses      CardAddress[]
+  cardPublishedAt    DateTime?
+  cardReferral       String?
   phoneVerifiedAt    DateTime?
   displayName        String
   avatarUrl          String?
@@ -303,6 +306,15 @@ model MessengerBinding {
 // Anonymous interaction counters for a card (no IP, no user agent stored).
 // type is one of CARD_EVENT_TYPES in @vaqt/shared; source is where the visit
 // came from (qr-card, qr-office, ..., or "direct").
+model CardAddress {
+  username String @id
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("card_addresses")
+}
+
 model CardEvent {
   id        String   @id @default(cuid())
   userId    String

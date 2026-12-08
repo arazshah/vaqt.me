@@ -42,8 +42,11 @@ export class BaleBookingFlow {
       await this.messenger.sendMessage(chat, msg.draftInvalid);
       return;
     }
-    const provider = await prisma.user.findUnique({
-      where: { username: draft.username.toLowerCase() },
+    const provider = await prisma.user.findFirst({
+      where: {
+        username: { not: null },
+        cardAddresses: { some: { username: draft.username.toLowerCase() } },
+      },
       select: { displayName: true },
     });
     const service = await prisma.serviceType.findUnique({
