@@ -234,6 +234,12 @@ export default function CardEditPage() {
           </div>
           <section className="flex flex-col gap-3 border-t pt-4">
             <h2 className="font-semibold">{t.contact.title}</h2>
+            <Link
+              href="/card/contact"
+              className="text-sm text-primary underline"
+            >
+              تنظیم ایمیل، شماره کارت، شبا و پیام‌رسانی
+            </Link>
             <ContactLocationFields
               contactPhone={draft.contactPhone}
               address={draft.address}

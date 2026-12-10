@@ -45,6 +45,7 @@ import { formatDayTime } from '@/lib/date-format';
 import { LINK_META, linkText } from '@/lib/link-meta';
 import { fa } from '@/messages/fa';
 
+import { CardMessages } from './card-messages';
 import './card-view.css';
 import { QrDialog } from './qr-dialog';
 
@@ -840,9 +841,53 @@ export function CardView({
       <div className="relative z-10 mx-auto -mt-12 grid max-w-5xl gap-4 px-4 sm:px-6 lg:-mt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
         <main className="flex min-w-0 flex-col gap-4">
           {booking}
+          <CardMessages
+            key={card.username}
+            username={card.username}
+            enabled={card.messagingEnabled}
+          />
           {links}
           {about}
           {contact}
+          {card.contactEmail || card.bankCardNumber || card.iban ? (
+            <section className="cv-panel space-y-3 p-5 sm:p-6">
+              <h2 className="font-semibold">
+                {card.bankCardNumber || card.iban
+                  ? 'اطلاعات تماس و بانکی'
+                  : 'راه ارتباطی'}
+              </h2>
+              {card.contactEmail ? (
+                <a
+                  className="block break-all text-sm underline"
+                  dir="ltr"
+                  href={`mailto:${card.contactEmail}`}
+                >
+                  {card.contactEmail}
+                </a>
+              ) : null}
+              {[
+                ['شماره کارت بانکی', card.bankCardNumber],
+                ['شماره شبا', card.iban],
+              ].map(([label, value]) =>
+                value ? (
+                  <div
+                    key={label}
+                    className="flex items-center justify-between gap-2 rounded-xl border p-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs text-muted-foreground">
+                        {label}
+                      </div>
+                      <bdi dir="ltr" className="break-all font-mono text-sm">
+                        {value}
+                      </bdi>
+                    </div>
+                    <CopyButton value={value} />
+                  </div>
+                ) : null,
+              )}
+            </section>
+          ) : null}
         </main>
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
           {businessCard}

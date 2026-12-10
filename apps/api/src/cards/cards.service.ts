@@ -108,6 +108,10 @@ export class CardsService {
       location: toLocation(user.card),
       links: toLinkViews(user.contactLinks),
       cardFields: visibleCardFields(user.card?.hiddenCardFields ?? []),
+      contactEmail: user.card?.showEmail ? user.card.contactEmail : null,
+      bankCardNumber: user.card?.showBankCard ? user.card.bankCardNumber : null,
+      iban: user.card?.showIban ? user.card.iban : null,
+      messagingEnabled: user.card?.messagingEnabled ?? false,
       booking: await getPublicBookingInfo(user.id),
     };
   }
@@ -122,6 +126,8 @@ export class CardsService {
     ];
     if (card.headline) lines.push(`TITLE:${escapeVCard(card.headline)}`);
     if (card.phone) lines.push(`TEL;TYPE=CELL:${card.phone}`);
+    if (card.contactEmail)
+      lines.push(`EMAIL:${escapeVCard(card.contactEmail)}`);
     lines.push(`URL:${cardUrl}`);
     for (const link of card.links) {
       lines.push(`URL;TYPE=${link.kind}:${link.href}`);

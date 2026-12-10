@@ -178,6 +178,14 @@ model Card {
   // Public contact info typed in by the owner (so publishing it IS consent):
   // a phone (mobile or landline), a street address and a map pin.
   contactPhone     String?
+  contactEmail     String?
+  bankCardNumber   String?
+  iban             String?
+  showEmail        Boolean @default(false)
+  showBankCard     Boolean @default(false)
+  showIban         Boolean @default(false)
+  messagingEnabled Boolean @default(false)
+  messageThreads   CardMessageThread[]
   address          String?
   latitude         Float?
   longitude        Float?
@@ -412,4 +420,31 @@ model Job {
 
   @@index([queue, status, runAt])
   @@map("jobs")
+}
+
+model CardMessageThread {
+  id          String        @id @default(cuid())
+  cardId      String
+  card        Card          @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  guestHash   String
+  guestName   String
+  unread      Int           @default(0)
+  updatedAt   DateTime      @updatedAt
+  messages    CardMessage[]
+
+  @@unique([cardId, guestHash])
+  @@index([cardId, updatedAt, id])
+  @@map("card_message_threads")
+}
+
+model CardMessage {
+  id        Int               @id @default(autoincrement())
+  threadId  String
+  thread    CardMessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  fromOwner Boolean
+  body      String
+  createdAt DateTime          @default(now())
+
+  @@index([threadId, id])
+  @@map("card_messages")
 }

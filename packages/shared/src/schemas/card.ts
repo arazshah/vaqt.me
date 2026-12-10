@@ -363,6 +363,10 @@ export interface PublicCard {
   links: CardLinkView[];
   cardFields: CardField[];
   booking: PublicBookingInfo;
+  contactEmail: string | null;
+  bankCardNumber: string | null;
+  iban: string | null;
+  messagingEnabled: boolean;
 }
 
 export interface MyCard {

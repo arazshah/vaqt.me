@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { cardMessagePost } from '@/lib/card-messaging';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -62,6 +63,26 @@ export default function DashboardPage() {
   const router = useRouter();
   const origin = useOrigin();
   const [card, setCard] = useState<MyCard | null>(null);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    async function refreshUnread() {
+      if (document.hidden) return;
+      try {
+        const { count } = await cardMessagePost<{ count: number }>('me/unread');
+        if (active) setUnread(count);
+      } catch {
+        // The dashboard and inbox link remain available.
+      }
+    }
+    void refreshUnread();
+    const timer = setInterval(() => void refreshUnread(), 15000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [user]);
   const [booking, setBooking] = useState<BookingSettingsView | null>(null);
   const [stats, setStats] = useState<CardStatsView | null>(null);
   const [pending, setPending] = useState<number | null>(null);
@@ -144,6 +165,20 @@ export default function DashboardPage() {
               {fa.adminUsers.title}
             </Link>
           )}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="/card/inbox">
+              صندوق پیام
+              {unread > 0
+                ? ` (${formatNumber(unread)} گفت‌وگوی خوانده‌نشده)`
+                : ''}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/card/contact">اطلاعات تماس و بانکی</Link>
+          </Button>
         </div>
 
         {pending ? (

@@ -18,7 +18,7 @@ export async function fetchPublicCard(
   try {
     const res = await fetch(
       `${SERVER_BASE_URL}/api/v1/cards/${encodeURIComponent(name)}`,
-      { next: { revalidate: 60 } },
+      { cache: 'no-store' },
     );
     if (!res.ok) return null;
     return (await res.json()) as PublicCard;
