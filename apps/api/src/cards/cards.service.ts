@@ -111,6 +111,7 @@ export class CardsService {
       contactEmail: user.card?.showEmail ? user.card.contactEmail : null,
       bankCardNumber: user.card?.showBankCard ? user.card.bankCardNumber : null,
       iban: user.card?.showIban ? user.card.iban : null,
+      cardId: user.card?.id ?? null,
       messagingEnabled: user.card?.messagingEnabled ?? false,
       booking: await getPublicBookingInfo(user.id),
     };

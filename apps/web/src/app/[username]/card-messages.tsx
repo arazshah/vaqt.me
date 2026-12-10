@@ -5,9 +5,15 @@ import { MessageCircle } from 'lucide-react';
 import type { CardMessageHistory } from '@vaqt/shared';
 import { Button } from '@vaqt/ui/components/ui/button';
 import { Input } from '@vaqt/ui/components/ui/input';
-import { CardConversation } from '@/components/domain/card-conversation';
+import dynamic from 'next/dynamic';
 import { apiFetch } from '@/lib/api-client';
 import { cardMessagePost } from '@/lib/card-messaging';
+
+const CardConversation = dynamic(() =>
+  import('@/components/domain/card-conversation').then(
+    (module) => module.CardConversation,
+  ),
+);
 
 interface Presence {
   enabled: boolean;
@@ -15,9 +21,11 @@ interface Presence {
 }
 
 export function CardMessages({
+  cardId,
   username,
   enabled,
 }: {
+  cardId: string;
   username: string;
   enabled: boolean;
 }) {
@@ -30,7 +38,7 @@ export function CardMessages({
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const path = encodeURIComponent(username);
-  const storageKey = `vaqt:card-message:${username}`;
+  const storageKey = `vaqt:card-message-id:${cardId}`;
 
   useEffect(() => {
     try {

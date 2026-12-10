@@ -60,6 +60,11 @@ export default function CardInboxPage() {
     [threadId],
   );
 
+  const acknowledge = useCallback(
+    (through: number) => cardMessagePost('me/read', { threadId, through }),
+    [threadId],
+  );
+
   function changePage(next: number) {
     setInbox(null);
     setPage(next);
@@ -157,6 +162,7 @@ export default function CardInboxPage() {
                     <CardConversation
                       key={selected.id}
                       load={load}
+                      acknowledge={acknowledge}
                       ownSide
                       send={(body) =>
                         cardMessagePost('me/reply', { threadId, body })

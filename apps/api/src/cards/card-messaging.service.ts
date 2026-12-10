@@ -212,13 +212,27 @@ export class CardMessagingService {
 
   async ownerHistory(userId: string, id: string, before?: number) {
     await this.ownerThread(userId, id);
-    if (!before) {
-      await prisma.$executeRaw`
-        UPDATE card_message_threads SET unread = 0
-        WHERE id = ${id} AND unread > 0
-      `;
-    }
     return this.history(id, before);
+  }
+
+  async ownerRead(userId: string, id: string, through: number) {
+    await this.ownerThread(userId, id);
+    await prisma.$transaction(async (tx) => {
+      // Guest sends take this row lock before inserting the message.
+      const [thread] = await tx.$queryRaw<[{ unread: number }?]>`
+        SELECT unread FROM card_message_threads WHERE id = ${id} FOR UPDATE
+      `;
+      if (!thread?.unread) return;
+      const newer = await tx.cardMessage.count({
+        where: { threadId: id, fromOwner: false, id: { gt: through } },
+      });
+      // A late acknowledgement from another tab must not restore unread messages.
+      await tx.$executeRaw`
+        UPDATE card_message_threads SET unread = LEAST(unread, ${newer}::integer)
+        WHERE id = ${id}
+      `;
+    });
+    return { ok: true };
   }
 
   async ownerReply(userId: string, id: string, body: string) {

@@ -348,6 +348,7 @@ export interface CardLinkView {
 }
 
 export interface PublicCard {
+  cardId: string | null;
   username: string;
   displayName: string;
   headline: string | null;

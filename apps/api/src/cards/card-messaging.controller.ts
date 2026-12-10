@@ -15,6 +15,7 @@ import {
   guestMessageSchema,
   inboxPageSchema,
   ownerReplySchema,
+  ownerReadSchema,
   ownerThreadSchema,
 } from '@vaqt/shared';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -27,6 +28,7 @@ class GuestHistoryDto extends createZodDto(guestHistorySchema) {}
 class GuestMessageDto extends createZodDto(guestMessageSchema) {}
 class InboxPageDto extends createZodDto(inboxPageSchema) {}
 class OwnerThreadDto extends createZodDto(ownerThreadSchema) {}
+class OwnerReadDto extends createZodDto(ownerReadSchema) {}
 class OwnerReplyDto extends createZodDto(ownerReplySchema) {}
 
 @Controller('card-messaging')
@@ -70,6 +72,14 @@ export class CardMessagingController {
     @Body(new ZodValidationPipe(OwnerThreadDto)) body: OwnerThreadDto,
   ) {
     return this.messaging.ownerHistory(user.sub, body.threadId, body.before);
+  }
+
+  @Post('me/read')
+  read(
+    @CurrentUser() user: AccessTokenPayload,
+    @Body(new ZodValidationPipe(OwnerReadDto)) body: OwnerReadDto,
+  ) {
+    return this.messaging.ownerRead(user.sub, body.threadId, body.through);
   }
 
   @Post('me/reply')

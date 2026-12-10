@@ -16,6 +16,7 @@ interface Props {
   load: (before?: number) => Promise<CardMessageHistory>;
   send?: (body: string) => Promise<unknown>;
   ownSide: boolean;
+  acknowledge?: (through: number) => Promise<unknown>;
   composer?: ReactNode;
 }
 
@@ -25,7 +26,13 @@ const timeFormat = new Intl.DateTimeFormat('fa-IR', {
   timeStyle: 'short',
 });
 
-export function CardConversation({ load, send, ownSide, composer }: Props) {
+export function CardConversation({
+  load,
+  send,
+  ownSide,
+  composer,
+  acknowledge,
+}: Props) {
   const [history, setHistory] = useState<CardMessageHistory | null>(null);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +41,8 @@ export function CardConversation({ load, send, ownSide, composer }: Props) {
   const [loadError, setLoadError] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
+  const latestLoaded = useRef<number | undefined>(undefined);
+  const latestAcknowledged = useRef<number | undefined>(undefined);
   const newestId = history?.messages.at(-1)?.id;
 
   useEffect(() => {
@@ -69,9 +78,29 @@ export function CardConversation({ load, send, ownSide, composer }: Props) {
       try {
         if (!document.hidden) {
           const result = await load();
+          const latest = result.messages.at(-1)?.id;
+          const previous = latestLoaded.current;
+          const messages = [...result.messages];
+          let page = result;
+          // Walk back to the last displayed message before committing a newer batch.
+          while (active && previous !== undefined && page.hasOlder) {
+            const first = page.messages.at(0)?.id;
+            if (first === undefined || first <= previous) break;
+            page = await load(first);
+            messages.push(...page.messages);
+          }
           if (active) {
-            merge(result);
+            merge({ ...result, messages });
+            latestLoaded.current = latest ?? previous ?? 0;
             setLoadError(false);
+            if (
+              acknowledge &&
+              latest !== undefined &&
+              latest !== latestAcknowledged.current
+            ) {
+              await acknowledge(latest);
+              latestAcknowledged.current = latest;
+            }
           }
         }
       } catch {
@@ -85,7 +114,7 @@ export function CardConversation({ load, send, ownSide, composer }: Props) {
       active = false;
       clearTimeout(timer);
     };
-  }, [load, merge]);
+  }, [acknowledge, load, merge]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,13 +124,6 @@ export function CardConversation({ load, send, ownSide, composer }: Props) {
     try {
       await send(body.trim());
       setBody('');
-      void load()
-        .then((result) => {
-          merge(result);
-        })
-        .catch(() => {
-          setLoadError(true);
-        });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'پیام ارسال نشد.');
     } finally {

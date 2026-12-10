@@ -49,6 +49,11 @@ export const ownerThreadSchema = z.object({
   threadId: z.string().cuid(),
   before,
 });
+export const ownerReadSchema = ownerThreadSchema
+  .pick({ threadId: true })
+  .extend({
+    through: z.number().int().positive().max(2147483647),
+  });
 export const ownerReplySchema = ownerThreadSchema
   .pick({ threadId: true })
   .extend({

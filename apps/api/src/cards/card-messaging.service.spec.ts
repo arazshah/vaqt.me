@@ -99,9 +99,13 @@ describe('card contact and messaging (real Postgres)', () => {
     await expect(
       messaging.ownerReply(other.id, id, 'Invalid'),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    expect((await messaging.ownerHistory(owner.id, id)).messages).toHaveLength(
-      3,
-    );
+    const { messages } = await messaging.ownerHistory(owner.id, id);
+    expect(messages).toHaveLength(3);
+    expect(await messaging.unreadCount(owner.id)).toEqual({ count: 1 });
+    await messaging.ownerRead(owner.id, id, messages[1].id);
+    expect((await messaging.inbox(owner.id, 0)).threads[0].unread).toBe(1);
+    await messaging.ownerRead(owner.id, id, messages[2].id);
+    await messaging.ownerRead(owner.id, id, messages[1].id);
     expect(await messaging.unreadCount(owner.id)).toEqual({ count: 0 });
     await messaging.ownerReply(owner.id, id, 'Reply');
     expect(
@@ -117,6 +121,16 @@ describe('card contact and messaging (real Postgres)', () => {
         )
       ).messages,
     ).toEqual([]);
+    const previousCard = await cards.getPublic(owner.username);
+    const renamed = `t${randomBytes(8).toString('hex')}`;
+    await cards.setUsername(owner.id, renamed);
+    expect((await cards.getPublic(renamed)).cardId).toBe(previousCard.cardId);
+    expect((await cards.getPublic(owner.username)).cardId).toBe(
+      previousCard.cardId,
+    );
+    expect(
+      (await messaging.guestHistory(renamed, guestToken)).messages,
+    ).toHaveLength(4);
     await messaging.updateSettings(owner.id, settings);
     expect(await messaging.presence(owner.username)).toEqual({
       enabled: false,

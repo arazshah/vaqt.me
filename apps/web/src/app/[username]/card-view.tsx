@@ -841,11 +841,14 @@ export function CardView({
       <div className="relative z-10 mx-auto -mt-12 grid max-w-5xl gap-4 px-4 sm:px-6 lg:-mt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
         <main className="flex min-w-0 flex-col gap-4">
           {booking}
-          <CardMessages
-            key={card.username}
-            username={card.username}
-            enabled={card.messagingEnabled}
-          />
+          {card.cardId ? (
+            <CardMessages
+              key={card.cardId}
+              cardId={card.cardId}
+              username={card.username}
+              enabled={card.messagingEnabled}
+            />
+          ) : null}
           {links}
           {about}
           {contact}
