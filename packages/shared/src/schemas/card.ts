@@ -348,6 +348,7 @@ export interface CardLinkView {
 }
 
 export interface PublicCard {
+  cardId: string | null;
   username: string;
   displayName: string;
   headline: string | null;
@@ -363,6 +364,10 @@ export interface PublicCard {
   links: CardLinkView[];
   cardFields: CardField[];
   booking: PublicBookingInfo;
+  contactEmail: string | null;
+  bankCardNumber: string | null;
+  iban: string | null;
+  messagingEnabled: boolean;
 }
 
 export interface MyCard {

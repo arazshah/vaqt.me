@@ -67,12 +67,14 @@ export class CardsController {
   // --- Anyone (QR scans, link opens). Read-only GETs, no auth.
   @Public()
   @Get(':username')
+  @Header('Cache-Control', 'no-store')
   getPublic(@Param('username') username: string) {
     return this.cards.getPublic(username);
   }
 
   @Public()
   @Get(':username/vcard')
+  @Header('Cache-Control', 'no-store')
   @Header('Content-Type', 'text/vcard; charset=utf-8')
   getVCard(@Param('username') username: string) {
     const origin = process.env.WEB_ORIGIN || 'http://localhost:3000';
